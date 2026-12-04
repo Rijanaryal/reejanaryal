@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root {
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-display: "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --lavender:#f5ecff; --seashell:#fdf4ee; --sky:#e6f1ff;
   --plum:#5d4b7a; --lilac:#d7c6ee; --mauve:#817895;
   --wisteria:#897aa9; --mist:#e6dbff; --ink:#564262;

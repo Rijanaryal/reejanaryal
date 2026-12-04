@@ -1,20 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Italiana } from "next/font/google";
 import "./globals.css";
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  weight: ["300", "400", "500"],
-  display: "swap",
-});
-
-const italiana = Italiana({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: "400",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Rijan Aryal — Developer & Builder",
@@ -40,7 +25,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${dmSans.variable} ${italiana.variable}`}>{children}</body>
+      <body className="font-sans">{children}</body>
     </html>
   );
 }
