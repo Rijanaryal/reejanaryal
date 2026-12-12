@@ -52,9 +52,10 @@ const projects: Project[] = [
     tone: "project-mauve", mark: "H"
   },
   {
-    number: "05", name: "NepalGPT", type: "Nepal-focused AI concept",
+    number: "05 ( Best Project )", name: "NepalGPT", type: "Nepal-focused AI concept",
     description: "A Nepal-focused chat concept using Python and FastAPI, exploring how conversational interfaces can serve local context.",
     stack: "Python · FastAPI · AI concept",
+    live: "https://nepalai.xyz.ci//",
     source: "https://github.com/Rijanaryal?tab=repositories",
     tone: "project-plum", mark: "N"
   },
