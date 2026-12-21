@@ -1,0 +1,9 @@
+{
+  "name": "rijan-local-chat",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "node-llama-cpp": "3.22.4",
+    "@node-llama-cpp/win-x64": "3.22.4"
+  }
+}

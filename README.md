@@ -13,30 +13,52 @@ npm run dev
 
 Visit http://localhost:3000
 
+For social preview images, set `SITE_URL` to the full public origin including `https://` before building. On Vercel the site also picks up `VERCEL_PROJECT_PRODUCTION_URL` when available.
+
 ## Resume
 
 The supplied resume is installed at `public/resume.pdf`. The Resume link is in the navigation menu.
 
-## Portfolio assistant (AI)
+## AI Code Studio and portfolio assistant
 
-The assistant works in portfolio-grounded fallback mode without a key. To enable AI-generated answers, copy `.env.example` to `.env.local`, add your OpenAI API key, then restart the dev server:
+Open **AI Studio** in the header or go to `/#studio`. Try “slow blue waves with a pink accent”, then “make it faster”. Pick a scene, adjust the palette, speed and density, and switch to **Code**. The download button saves a standalone HTML file that runs offline.
+
+Without a key, the studio matches scene names, colors and motion words locally. Rijan AI can run a local model for general questions. If neither a model nor an API key is available, the chat offers portfolio answers only. To enable OpenAI for both features, set these variables in `.env.local` and restart the dev server. For production, configure them before building and keep them available at runtime.
 
 ```env
 OPENAI_API_KEY=your_key_here
 OPENAI_MODEL=gpt-4.1-mini
 ```
 
-Keep `.env.local` private. Never commit API keys or put them in client-side code. The assistant's server route is `app/api/chat/route.ts`.
+Keep `.env.local` private. Never commit API keys or put them in client-side code. With a key, `app/api/studio/route.ts` sends the prompt and current settings to OpenAI. It accepts only validated scene, color and motion settings. The drawing templates in `lib/studio-html.ts` power the sandboxed preview and the export. The guide uses `app/api/chat/route.ts`. Both features fall back when the provider is unavailable.
+
+### Rijan AI demo access
+
+Visitors get two successful guest answers. They can continue with a demo login or create a demo profile with an optional nickname. The browser tab stores the count and nickname in session storage. Messages stay in page memory and clear on reload. This interface collects no account credentials and does not enforce a server quota. Set server-side usage limits before exposing a paid API to public traffic.
+
+### Restoring local chat on another Windows x64 machine
+
+The optional local runtime uses Node 24 and [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF). The 491 MB model and native dependencies stay outside Git. For a fresh checkout, run these commands from the project root in PowerShell.
+
+```powershell
+npm.cmd ci --prefix local-ai --omit=optional --ignore-scripts
+curl.exe -fLsS "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf" -o local-ai/model.partial
+if ((Get-FileHash -LiteralPath local-ai/model.partial -Algorithm SHA256).Hash -ne "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db") { throw "Model verification failed" }
+Rename-Item -LiteralPath local-ai/model.partial -NewName model.gguf
+```
+
+With no OpenAI key, the server runs `local-ai/answer.mjs` on demand for general questions. Visitors do not download the model. The local runtime handles one general request at a time per server process. For hosted environments without this runtime, set `OPENAI_API_KEY` on the server to enable general chat.
 
 ## Projects
 
-Edit the `projects` array in `components/Portfolio.tsx`. Current live links:
+Edit the shared project list and toolkit in `lib/portfolio.ts`. Current live links:
 - Taaja Bazar: https://taaja-bazzar.vercel.app/
 - ASCOL CSIT Hub: https://ascol-csit-hub.vercel.app/
 - SwaadCup: https://swaadcup.netlify.app/
 - Haat: https://haat.netlify.app/
+- NepalGPT: https://nepalai.xyz.ci/
 
-NepalGPT and Electro-Bazzar source buttons currently point to the GitHub repositories listing because the exact repository slugs were not provided. Replace their `source` values in `components/Portfolio.tsx` with the exact repository URLs when confirmed.
+The project previews link to the GitHub repositories listing. Set individual `source` values in `lib/portfolio.ts` when exact repository links are available.
 
 ## Motion / interactions
 

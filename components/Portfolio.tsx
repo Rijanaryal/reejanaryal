@@ -3,8 +3,8 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import {
   ArrowDown, ArrowUpRight, Github, Linkedin, Menu, X, Code2,
-  Layers3, Sparkles, FileText, ExternalLink, Globe, Mail, Phone,
-  MessageCircle, Send, Minimize2, Search, Sun, Moon
+  Layers3, Sparkles, ExternalLink, Mail, Phone,
+  Search, Sun, Moon
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
@@ -12,152 +12,26 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ParticlePortrait from "./ParticlePortrait";
 import SmoothScroll from "./SmoothScroll";
 import LightBeam from "./LightBeam";
+import FooterCrowd from "./FooterCrowd";
+import FooterWordmark from "./FooterWordmark";
+import Contributions from "./Contributions";
+import CodeStudio from "./CodeStudio";
+import PortfolioAssistant from "./PortfolioAssistant";
+import ZipReveal from "./ZipReveal";
+import { projects, skills, type Project } from "@/lib/portfolio";
 
-type Project = {
-  number: string; name: string; type: string; description: string;
-  stack: string; live?: string; source?: string; tone: string; mark: string;
-};
-
-const projects: Project[] = [
-  {
-    number: "01", name: "Taaja Bazar", type: "Fresh-produce marketplace",
-    description: "A marketplace concept connecting customers with fresh produce through a focused, easy-to-use shopping experience.",
-    stack: "Web application · Marketplace",
-    live: "https://taaja-bazzar.vercel.app/",
-    source: "https://github.com/Rijanaryal?tab=repositories",
-    tone: "project-lilac", mark: "T"
-  },
-  {
-    number: "02", name: "ASCOL CSIT Hub", type: "Student community platform",
-    description: "A digital hub built for the ASCOL CSIT community, bringing student resources and useful information into one place.",
-    stack: "Web application · Community",
-    live: "https://ascol-csit-hub.vercel.app/",
-    source: "https://github.com/Rijanaryal?tab=repositories",
-    tone: "project-sky", mark: "A"
-  },
-  {
-    number: "03", name: "SwaadCup", type: "Food & web experience",
-    description: "A web project exploring a simple, engaging digital experience around food and discovery.",
-    stack: "Web application",
-    live: "https://swaadcup.netlify.app/",
-    source: "https://github.com/Rijanaryal?tab=repositories",
-    tone: "project-peach", mark: "S"
-  },
-  {
-    number: "04", name: "Haat", type: "Digital marketplace",
-    description: "A web project included in my selected work, built as part of my hands-on learning through practical products.",
-    stack: "Web application",
-    live: "https://haat.netlify.app/",
-    source: "https://github.com/Rijanaryal?tab=repositories",
-    tone: "project-mauve", mark: "H"
-  },
-  {
-    number: "05 ( Best Project )", name: "NepalGPT", type: "Nepal-focused AI concept",
-    description: "A Nepal-focused chat concept using Python and FastAPI, exploring how conversational interfaces can serve local context.",
-    stack: "Python · FastAPI · AI concept",
-    live: "https://nepalai.xyz.ci//",
-    source: "https://github.com/Rijanaryal?tab=repositories",
-    tone: "project-plum", mark: "N"
-  },
-  {
-    number: "06", name: "Electro-Bazzar", type: "E-commerce project",
-    description: "An e-commerce-style project built with PHP and MySQL, using HTML, CSS and XAMPP.",
-    stack: "PHP · MySQL · HTML · CSS",
-    source: "https://github.com/Rijanaryal?tab=repositories",
-    tone: "project-peach", mark: "E"
-  },
-];
-
-const skills = ["JavaScript", "C", "PHP", "Python", "React", "Next.js", "Node.js", "Tailwind CSS", "Three.js", "MySQL", "Git", "Figma"];
-
-type ChatMessage = { role: "user" | "assistant"; content: string };
-
-function PortfolioAssistant() {
-  const [open, setOpen] = useState(false);
-  const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: "assistant",
-      content: "Hi! I’m Rijan’s portfolio assistant. Ask who he is, what he has built, about his skills or studies, or how to contact him. I answer from his portfolio information."
-    }
-  ]);
-  const messageListRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const messageList = messageListRef.current;
-    if (messageList) messageList.scrollTop = messageList.scrollHeight;
-  }, [messages, busy]);
-
-  const send = async (value = input) => {
-    const question = value.trim();
-    if (!question || busy) return;
-    const next: ChatMessage[] = [...messages, { role: "user", content: question }];
-    setMessages(next);
-    setInput("");
-    setBusy(true);
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(-10) }),
-      });
-      if (!response.ok) throw new Error(`Chat request failed with status ${response.status}`);
-      const data = await response.json();
-      if (typeof data.reply !== "string" || !data.reply.trim()) {
-        throw new Error("Chat response did not contain a reply");
-      }
-      setMessages((current) => [...current, {
-        role: "assistant",
-        content: data.reply
-      }]);
-    } catch (error) {
-      console.error("Portfolio chat request failed:", error);
-      setMessages((current) => [...current, {
-        role: "assistant",
-        content: "I’m having trouble connecting. You can reach Rijan at aryalreejan87@gmail.com."
-      }]);
-    } finally {
-      setBusy(false);
-    }
-  };
-
+function ChapterCurve({ id }: { id: string }) {
   return (
-    <>
-      <button className="assistant-launcher" onClick={() => setOpen(!open)} aria-label="Open Rijan portfolio assistant">
-        {open ? <X /> : <MessageCircle />}
-        <span className="assistant-pulse" />
-      </button>
-      {open && (
-        <motion.aside className="assistant-panel"
-          initial={{ opacity: 0, y: 24, scale: .96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 24, scale: .96 }}
-          transition={{ duration: .35, ease: [.215, .61, .355, 1] }}>
-          <div className="assistant-head">
-            <div className="assistant-avatar">R</div>
-            <div><b>Rijan’s assistant</b><span><i /> PORTFOLIO GUIDE</span></div>
-            <button onClick={() => setOpen(false)} aria-label="Minimize assistant"><Minimize2 size={17}/></button>
-          </div>
-          <div className="assistant-messages" ref={messageListRef} aria-live="polite">
-            {messages.map((message, index) => (
-              <div className={`assistant-message ${message.role}`} key={index}>{message.content}</div>
-            ))}
-            {busy && <div className="assistant-message assistant"><span className="typing-dots">Thinking ···</span></div>}
-          </div>
-          <div className="assistant-prompts">
-            {["Who is Rijan?", "What has he built?", "How can I contact him?"].map((prompt) =>
-              <button key={prompt} onClick={() => send(prompt)}>{prompt}</button>
-            )}
-          </div>
-          <form className="assistant-input" onSubmit={(event) => { event.preventDefault(); send(); }}>
-            <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask me about Rijan..." />
-            <button type="submit" disabled={busy || !input.trim()} aria-label="Send message"><Send size={17}/></button>
-          </form>
-          <p className="assistant-footnote">Answers are grounded in Rijan’s portfolio and resume.</p>
-        </motion.aside>
-      )}
-    </>
+    <svg className="chapter-curve" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0.85" y2="1">
+          <stop stopColor="var(--wash-start)" />
+          <stop offset="1" stopColor="var(--wash-end)" />
+        </linearGradient>
+      </defs>
+      <path fill={`url(#${id})`} stroke="var(--wash-edge)" vectorEffect="non-scaling-stroke"
+        d="M 240 -2 C 397 42 380 154 496 307 S 567 485 644 506 C 691 519 678 580 746 562 S 822 579 872 562 S 966 579 1004 559 V -4 Z" />
+    </svg>
   );
 }
 
@@ -183,7 +57,7 @@ function ProjectPreview({ project, onClose }: { project: Project; onClose: () =>
           <p>{project.description}</p>
           <div>
             {project.live && <a href={project.live} target="_blank" rel="noreferrer">OPEN LIVE <ExternalLink size={14}/></a>}
-            {project.source && <a href={project.source} target="_blank" rel="noreferrer">SOURCE CODE <Github size={14}/></a>}
+            {project.source && <a href={project.source} target="_blank" rel="noreferrer">GITHUB REPOSITORIES <Github size={14}/></a>}
           </div>
         </div>
       </motion.section>
@@ -191,9 +65,9 @@ function ProjectPreview({ project, onClose }: { project: Project; onClose: () =>
   );
 }
 
-export default function Portfolio() {
+export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [cursor, setCursor] = useState({ x: -100, y: -100, visible: false });
+  const cursorRef = useRef<HTMLDivElement>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [hoveredProject, setHoveredProject] = useState<Project | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -218,10 +92,13 @@ export default function Portfolio() {
     if (reduceMotion) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
-      // The name is the first screen: it rises away and dissolves as the visitor scrolls into the portrait.
+      gsap.to(".topbar", {
+        scale: .74, autoAlpha: 0, y: -12, ease: "power1.in",
+        scrollTrigger: { trigger: ".intro-splash", start: "top top", end: "65% top", scrub: true }
+      });
       gsap.to(".intro-splash h1", {
-        yPercent: -155, scale: 0.82, opacity: 0, filter: "blur(12px)", letterSpacing: "-0.12em", ease: "none",
-        scrollTrigger: { trigger: ".intro-splash", start: "top top", end: "+=55%", scrub: 1.2 }
+        y: () => window.innerHeight * .33, scale: .4, opacity: 0, ease: "power1.inOut",
+        scrollTrigger: { trigger: ".intro-splash", start: "top top", end: "77% top", scrub: true, invalidateOnRefresh: true }
       });
       gsap.to(".splash-overline, .splash-bottom", {
         y: -55, opacity: 0, filter: "blur(5px)", ease: "none",
@@ -238,8 +115,8 @@ export default function Portfolio() {
         scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1 }
       });
       gsap.to(".hero-portrait-stage", {
-        yPercent: 19, scale: 1.02, ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1.2 }
+        yPercent: () => window.innerWidth <= 850 ? 5 : 19, scale: 1.02, ease: "none",
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1.2, invalidateOnRefresh: true }
       });
       gsap.utils.toArray<HTMLElement>(".reveal-up").forEach((el) => {
         gsap.fromTo(el, { y: 65, opacity: 0 }, {
@@ -281,8 +158,8 @@ export default function Portfolio() {
           scrollTrigger: { trigger: ".zigzag-section", start: "top bottom", end: "bottom top", scrub: 0.55 }
         });
       });
-      gsap.to(".closing-name", {
-        yPercent: -12, ease: "none",
+      gsap.fromTo(".closing-name", { x: 0, y: 0, xPercent: -50, yPercent: 50 }, {
+        yPercent: 38, ease: "none",
         scrollTrigger: { trigger: ".closing", start: "top bottom", end: "bottom bottom", scrub: 1 }
       });
     });
@@ -290,8 +167,14 @@ export default function Portfolio() {
   }, [reduceMotion]);
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => setCursor({ x: e.clientX, y: e.clientY, visible: true });
-    const onLeave = () => setCursor((c) => ({ ...c, visible: false }));
+    const cursor = cursorRef.current;
+    if (!cursor || window.matchMedia("(pointer: coarse)").matches) return;
+    const onMove = (e: MouseEvent) => {
+      cursor.style.left = e.clientX + "px";
+      cursor.style.top = e.clientY + "px";
+      cursor.classList.toggle("cursor-visible", !(e.target instanceof Element && e.target.closest("#studio, .assistant-panel")));
+    };
+    const onLeave = () => cursor.classList.remove("cursor-visible");
     window.addEventListener("mousemove", onMove);
     document.documentElement.addEventListener("mouseleave", onLeave);
     return () => {
@@ -325,9 +208,13 @@ export default function Portfolio() {
   return (
     <>
       <SmoothScroll />
-      <div className={`custom-cursor ${cursor.visible ? "cursor-visible" : ""}`} style={{ left: cursor.x, top: cursor.y }}><span>↗</span></div>
+      <ZipReveal />
+      <div ref={cursorRef} aria-hidden="true" className="custom-cursor"><span>↗</span></div>
       <header className="topbar">
-        <a href="#top" className="wordmark">RIJAN<br />ARYAL</a>
+        <div className="brand-tools">
+          <a href="#top" className="wordmark">RIJAN<br />ARYAL</a>
+          <a className="studio-link" href="#studio" onClick={closeMenu}><Sparkles size={15} /> AI Studio</a>
+        </div>
         <div className="topbar-center">SOFTWARE DEVELOPER<br />KATHMANDU, NEPAL</div>
         <div className="topbar-right">
           <a href="#contact" className="top-contact">LET’S TALK <ArrowUpRight size={14} /></a>
@@ -381,32 +268,44 @@ export default function Portfolio() {
         </section>
 
         <section className="intro-section" id="about">
-          <div className="section-kicker reveal-up"><span>01 / ABOUT</span><span>THE PERSON BEHIND THE CODE</span></div>
-          <div className="intro-grid">
-            <h2 className="display-title reveal-up">Building<br/><em>with purpose.</em></h2>
-            <div className="intro-copy reveal-up">
-              <p className="intro-lead">Namaste, I’m Rijan.</p>
-              <p>I’m a BSc CSIT student at Amrit Science Campus (ASCOL), Tribhuvan University, based in Kathmandu, Nepal. I enjoy building practical projects, learning new technologies, and creating usable digital products.</p>
-              <p>My approach is simple: understand the problem, keep the architecture thoughtful, and build something people can rely on.</p>
-              <a className="underlined-link" href="https://github.com/Rijanaryal" target="_blank" rel="noreferrer">EXPLORE MY GITHUB <ArrowUpRight size={15}/></a>
+          <div className="chapter about-head">
+            <ChapterCurve id="about-wash" />
+            <div className="section-kicker reveal-up"><span>01 / ABOUT</span><span>THE PERSON BEHIND THE CODE</span></div>
+            <div className="intro-grid">
+              <h2 className="display-title reveal-up">Building<br/><em>with purpose.</em></h2>
+              <div className="intro-copy reveal-up">
+                <p className="intro-lead">Namaste, I’m Rijan.</p>
+                <p>I’m a BSc CSIT student at Amrit Science Campus, Tribhuvan University, in Kathmandu, Nepal. I build web apps and experiment with conversational AI.</p>
+                <p>My work often starts with a problem close to home. I built ASCOL CSIT Hub to give my classmates one place to find study resources.</p>
+                <div className="chapter-links">
+                  <a className="underlined-link" href="https://github.com/Rijanaryal" target="_blank" rel="noreferrer">GITHUB <ArrowUpRight size={15}/></a>
+                  <a className="underlined-link" href="/resume.pdf" target="_blank" rel="noreferrer">VIEW RÉSUMÉ <ArrowUpRight size={15}/></a>
+                </div>
+              </div>
             </div>
           </div>
           <div className="skill-strip">
             <span>MY TOOLKIT</span><div>{skills.map((skill) => <b key={skill}>{skill}</b>)}</div>
           </div>
+          <CodeStudio aiEnabled={aiEnabled} />
         </section>
 
         <div className="beam-world" ref={beamWorldRef}>
           <LightBeam rootRef={beamWorldRef} />
           <section className="work-section" id="projects">
-            <div className="work-head">
+            <div className="chapter work-head">
+              <ChapterCurve id="work-wash" />
               <div className="section-kicker reveal-up"><span>02 / SELECTED WORK</span><span>IDEAS MADE TANGIBLE</span></div>
               <h2 className="display-title reveal-up">A few things<br/><em>I’ve built.</em></h2>
-              <p className="work-intro reveal-up">A gold filament threads the center of every project, then curves all the way to the floor.</p>
+              <div className="work-intro reveal-up">
+                <p className="intro-lead">From campus to commerce.</p>
+                <p>Explore six projects across community tools, marketplaces and conversational AI. Select a project to see it in action.</p>
+                <a className="underlined-link" href="#project-list">BROWSE ALL SIX <ArrowDown size={15}/></a>
+              </div>
             </div>
             <div className="project-route-label"><span>THE FILAMENT</span><span>01 — 06</span></div>
             <div className="filament-origin" data-beam-node="" aria-hidden="true" />
-            <div className="project-list">
+            <div className="project-list" id="project-list">
               {projects.map((project, i) => (
                 <button
                   className={`project-row project-row-${i + 1} ${hoveredProject?.number === project.number ? "project-row-active" : ""}`}
@@ -414,7 +313,10 @@ export default function Portfolio() {
                   onMouseLeave={() => setHoveredProject(null)}
                   onFocus={() => setHoveredProject(project)}
                   onBlur={() => setHoveredProject(null)}
-                  onClick={() => { if (window.matchMedia("(hover: none)").matches) setSelectedProject(project); else if (project.live) window.open(project.live, "_blank", "noopener,noreferrer"); }}
+                  onClick={() => {
+                    if (!project.live || window.matchMedia("(hover: none)").matches) setSelectedProject(project);
+                    else window.open(project.live, "_blank", "noopener,noreferrer");
+                  }}
                   key={project.number}
                   aria-label={`Preview ${project.name}`}
                 >
@@ -476,9 +378,11 @@ export default function Portfolio() {
           </div>
         </section>
 
+        <Contributions />
         <footer className="closing">
+          <FooterCrowd />
           <div className="closing-top"><span>THANK YOU FOR SCROLLING.</span><span>RIJAN ARYAL · 2026</span></div>
-          <div className="closing-name" aria-label="Rijan Aryal"><span>RIJAN</span><i>ARYAL</i></div>
+          <div className="closing-name"><FooterWordmark /></div>
           <span className="trail-node trail-floor" data-beam-node="" aria-hidden="true" />
           <div className="closing-bottom"><span>SOFTWARE DEVELOPER · CSIT STUDENT</span><a href="#top">BACK TO TOP ↑</a><span>MADE WITH INTENTION</span></div>
         </footer>

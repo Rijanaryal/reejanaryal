@@ -1,0 +1,52 @@
+.section {
+  position: relative;
+  --gutter: clamp(60px, 7vw, 120px);
+  background: var(--frame);
+  color: var(--lavender);
+  padding: var(--gutter) 6vw;
+}
+.entry, .leftTop, .leftBottom, .exit { position: absolute; left: 50%; pointer-events: none; }
+.entry { top: -16px; }
+.leftTop, .leftBottom { left: 3vw; }
+.leftTop { top: calc(var(--gutter) + 16px); }
+.leftBottom { bottom: calc(var(--gutter) + 16px); }
+.exit { bottom: -16px; }
+.header, .panel { max-width: 1080px; margin: auto; }
+.header, .meta, .header a, .meta div { display: flex; align-items: center; gap: 8px; }
+.header, .meta { justify-content: space-between; flex-wrap: wrap; }
+.header { margin-bottom: 24px; gap: 16px; }
+.header h2 { font: 400 clamp(32px, 4.5vw, 64px)/1 var(--font-display); letter-spacing: -.035em; }
+.header a { font-size: 15px; padding: 6px 0; border-bottom: 1px solid var(--lilac); }
+.header a:hover { color: white; }
+.panel {
+  --surface: #0d1117;
+  --empty: #21262d;
+  color-scheme: dark;
+  --one: #9be9a8;
+  --two: #40c463;
+  --three: #30a14e;
+  --four: #216e39;
+  background: var(--surface);
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 18px;
+  padding: clamp(16px, 2.4vw, 32px);
+  font-size: 13px;
+  font-weight: 400;
+  min-height: 245px;
+}
+.panel p { font-size: clamp(15px, 2vw, 19px); font-weight: 500; }
+.scroll { overflow-x: auto; scrollbar-width: thin; margin: 16px 0 10px; }
+.grid { display: grid; min-width: 830px; gap: 3px; grid-template-rows: 20px repeat(7, auto); padding: 3px 3px 8px 0; font-size: 12px; }
+.grid::before, .weekday { grid-column: 1; position: sticky; left: 0; z-index: 1; }
+.grid::before { content: ""; grid-row: 1 / -1; background: var(--surface); }
+.weekday { align-self: center; line-height: 1; }
+.cell { position: relative; aspect-ratio: 1; width: 100%; border-radius: 3px; background: var(--empty); box-shadow: inset 0 0 0 1px #18102610; scroll-margin-left: 40px; }
+.cell[data-level="1"] { background: var(--one); }
+.cell[data-level="2"] { background: var(--two); }
+.cell[data-level="3"] { background: var(--three); }
+.cell[data-level="4"] { background: var(--four); }
+.cell[data-month]::before { content: attr(data-month); position: absolute; bottom: calc(100% + 5px); left: 0; pointer-events: none; }
+button.cell:is(:hover,:focus-visible) { outline: 2px solid currentColor; outline-offset: 1px; }
+.meta div { gap: 4px; }
+.meta i { width: 12px; }

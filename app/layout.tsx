@@ -16,13 +16,18 @@ const italiana = Italiana({
   display: "swap",
 });
 
+const siteURL = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteURL),
   title: "Rijan Aryal — Developer & Builder",
   description:
-    "Rijan Aryal is a software developer in Kathmandu, Nepal. Building thoughtful web applications, scalable systems and useful digital experiences.",
+    "Explore Rijan Aryal’s web projects, try his interactive AI Code Studio and get in touch with the Kathmandu-based developer.",
   openGraph: {
     title: "Rijan Aryal — Developer & Builder",
-    description: "Ideas into experiences. Software, systems and selected work.",
+    description: "Explore Rijan’s projects and create an animation you can download as HTML.",
     images: ["/images/rijan-portrait.webp"],
   },
 };
