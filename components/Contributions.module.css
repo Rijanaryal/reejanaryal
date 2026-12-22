@@ -5,12 +5,11 @@
   color: var(--lavender);
   padding: var(--gutter) 6vw;
 }
-.entry, .leftTop, .leftBottom, .exit { position: absolute; left: 50%; pointer-events: none; }
+.entry, .leftTop, .leftBottom { position: absolute; left: 50%; pointer-events: none; }
 .entry { top: -16px; }
 .leftTop, .leftBottom { left: 3vw; }
 .leftTop { top: calc(var(--gutter) + 16px); }
 .leftBottom { bottom: calc(var(--gutter) + 16px); }
-.exit { bottom: -16px; }
 .header, .panel { max-width: 1080px; margin: auto; }
 .header, .meta, .header a, .meta div { display: flex; align-items: center; gap: 8px; }
 .header, .meta { justify-content: space-between; flex-wrap: wrap; }

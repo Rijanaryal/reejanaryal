@@ -12,8 +12,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ParticlePortrait from "./ParticlePortrait";
 import SmoothScroll from "./SmoothScroll";
 import LightBeam from "./LightBeam";
-import FooterCrowd from "./FooterCrowd";
-import FooterWordmark from "./FooterWordmark";
+import CityFooter from "./CityFooter";
+import Wordmark from "./Wordmark";
 import Contributions from "./Contributions";
 import CodeStudio from "./CodeStudio";
 import PortfolioAssistant from "./PortfolioAssistant";
@@ -158,10 +158,6 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
           scrollTrigger: { trigger: ".zigzag-section", start: "top bottom", end: "bottom top", scrub: 0.55 }
         });
       });
-      gsap.fromTo(".closing-name", { x: 0, y: 0, xPercent: -50, yPercent: 50 }, {
-        yPercent: 38, ease: "none",
-        scrollTrigger: { trigger: ".closing", start: "top bottom", end: "bottom bottom", scrub: 1 }
-      });
     });
     return () => ctx.revert();
   }, [reduceMotion]);
@@ -212,7 +208,7 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
       <div ref={cursorRef} aria-hidden="true" className="custom-cursor"><span>↗</span></div>
       <header className="topbar">
         <div className="brand-tools">
-          <a href="#top" className="wordmark">RIJAN<br />ARYAL</a>
+          <a href="#top" className="wordmark"><Wordmark stacked /></a>
           <a className="studio-link" href="#studio" onClick={closeMenu}><Sparkles size={15} /> AI Studio</a>
         </div>
         <div className="topbar-center">SOFTWARE DEVELOPER<br />KATHMANDU, NEPAL</div>
@@ -379,14 +375,9 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
         </section>
 
         <Contributions />
-        <footer className="closing">
-          <FooterCrowd />
-          <div className="closing-top"><span>THANK YOU FOR SCROLLING.</span><span>RIJAN ARYAL · 2026</span></div>
-          <div className="closing-name"><FooterWordmark /></div>
-          <span className="trail-node trail-floor" data-beam-node="" aria-hidden="true" />
-          <div className="closing-bottom"><span>SOFTWARE DEVELOPER · CSIT STUDENT</span><a href="#top">BACK TO TOP ↑</a><span>MADE WITH INTENTION</span></div>
-        </footer>
+        <span className="trail-node trail-floor" data-beam-node="" aria-hidden="true" />
         </div>
+        <CityFooter />
       </main>
 
       {hoveredProject && hoveredProject.live && !selectedProject && (

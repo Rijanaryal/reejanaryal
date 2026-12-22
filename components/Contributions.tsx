@@ -39,7 +39,6 @@ export default function Contributions() {
       <span className={styles.entry} data-beam-node="calendar" aria-hidden="true" />
       <span className={styles.leftTop} data-beam-node="" aria-hidden="true" />
       <span className={styles.leftBottom} data-beam-node="" aria-hidden="true" />
-      <span className={styles.exit} data-beam-node="" aria-hidden="true" />
       <div className={styles.header}>
         <h2 id="github-title">GitHub contributions</h2>
         <a href="https://github.com/rijanaryal" target="_blank" rel="noreferrer">
