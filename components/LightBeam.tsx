@@ -4,35 +4,6 @@ import { RefObject, useEffect, useRef } from "react";
 
 type Point = { x: number; y: number };
 
-// Two quarter circles joined by a horizontal tangent. Advance by distance so
-// the tip travels at the same speed through the bends and across the straight.
-function calendarTurn(a: Point, b: Point, t: number) {
-  const direction = Math.sign(b.x - a.x);
-  const radius = (b.y - a.y) / 2;
-  const arc = Math.PI * radius / 2;
-  const straight = Math.abs(b.x - a.x) - 2 * radius;
-  const distance = t * (straight + 2 * arc);
-  const angle = Math.min(distance / radius, Math.PI / 2);
-  let tip = {
-    x: a.x + direction * radius * (1 - Math.cos(angle)),
-    y: a.y + radius * Math.sin(angle),
-  };
-  let path = ` A ${radius} ${radius} 0 0 ${direction < 0 ? 1 : 0} ${tip.x} ${tip.y}`;
-  if (distance > arc) {
-    tip.x += direction * Math.min(straight, distance - arc);
-    path += ` H ${tip.x}`;
-  }
-  if (distance > arc + straight) {
-    const turn = (distance - arc - straight) / radius;
-    tip = {
-      x: b.x - direction * radius * (1 - Math.sin(turn)),
-      y: b.y - radius * Math.cos(turn),
-    };
-    path += ` A ${radius} ${radius} 0 0 ${direction > 0 ? 1 : 0} ${tip.x} ${tip.y}`;
-  }
-  return { path, tip };
-}
-
 function pointInRoot(node: HTMLElement, root: HTMLElement): Point {
   const rect = node.getBoundingClientRect();
   const bounds = root.getBoundingClientRect();
@@ -82,6 +53,10 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
     const nodes = [...root.querySelectorAll<HTMLElement>("[data-beam-node]")];
     if (nodes.length < 2) return;
     const rows = nodes.map(node => node.closest(".project-row"));
+    const cards = Array.from(root.querySelectorAll<HTMLElement>(".project-row"));
+    const list = root.querySelector<HTMLElement>(".project-list");
+    const phone = window.matchMedia("(max-width:560px)");
+    let step = 0;
     const calendar = nodes.findIndex(node => node.dataset.beamNode === "calendar");
     let points: Point[];
     let stops: number[];
@@ -95,6 +70,16 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
       const target = innerHeight * 0.55 - bounds.top + finish * (innerHeight * 0.45 - (bounds.height - last));
       const y = reduce ? last : Math.min(last, Math.max(stops[0], target));
       const progress = (y - stops[0]) / (last - stops[0]);
+      if (step) {
+        const position = Math.max(0, Math.min(cards.length - 1, (y - stops[1]) / step));
+        cards.forEach((card, i) => {
+          // Hold each project still for half a step around its beam stop.
+          const offset = Math.max(-1, Math.min(1, position - i));
+          const slide = Math.sign(offset) * Math.max(0, Math.abs(offset) * 2 - 0.5);
+          card.style.setProperty("--slide", `${slide * 120}%`);
+          card.inert = i !== Math.round(position);
+        });
+      }
       let tip = points[0];
       let path = `M ${tip.x} ${tip.y}`;
       for (let i = 1; i < points.length && y > stops[i - 1]; i++) {
@@ -102,12 +87,6 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
         const b = points[i];
         const t = Math.min(1, (y - stops[i - 1]) / (stops[i] - stops[i - 1]));
         const dx = b.x - a.x;
-        if (calendar >= 0 && (i === calendar + 1 || i === calendar + 3) && Math.abs(dx) >= b.y - a.y) {
-          const turn = calendarTurn(a, b, t);
-          tip = turn.tip;
-          path += turn.path;
-          continue;
-        }
         const dy = (b.y - a.y) * t;
         // Draw only the traversed portion of a cubic with linear vertical motion.
         tip = { x: a.x + dx * t * t * (3 - 2 * t), y: a.y + dy };
@@ -129,16 +108,35 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
 
     const layout = () => {
       points = nodes.map(node => pointInRoot(node, root));
-      stops = scrollStops(points);
-      // Spread the two wide turns over more scrolling than the narrow padding.
-      if (calendar > 0) {
-        const extra = Math.min(innerHeight * 0.14, root.clientWidth * 0.09,
-          (stops[calendar + 2] - stops[calendar + 1]) / 4);
-        stops[calendar] -= extra;
-        stops[calendar + 1] += extra;
-        stops[calendar + 2] -= extra;
-        stops[calendar + 3] += extra;
+      step = 0;
+      if (phone.matches && !reduce && list && cards.length) {
+        const height = cards[0].offsetHeight;
+        const start = list.getBoundingClientRect().top - root.getBoundingClientRect().top + height / 2;
+        step = (list.offsetHeight - height) / (cards.length - 1);
+        list.style.setProperty("--pin", `${innerHeight * 0.55 - height / 2}px`);
+        // Sticky cards overlap, so give each one a fixed stop along the right edge.
+        cards.forEach((_, i) => {
+          points[i + 1] = { x: root.clientWidth * (i % 2 ? 0.965 : 0.905), y: start + i * step };
+        });
+      } else {
+        cards.forEach(card => {
+          card.inert = false;
+          card.style.removeProperty("--slide");
+        });
       }
+      // Never draw back up through the calendar during a layout change.
+      if (calendar > 0) {
+        const panel = nodes[calendar].closest("section")!.getBoundingClientRect();
+        const top = panel.top - root.getBoundingClientRect().top;
+        const gutter = Math.max(16, root.clientWidth * .03);
+        points[calendar] = { x: root.clientWidth / 2, y: top - 26 };
+        points[calendar + 1] = { x: gutter, y: top + 100 };
+        points[calendar + 2] = { x: gutter, y: top + panel.height - 72 };
+        for (let i = calendar - 1; i > 0; i--) {
+          points[i].y = Math.min(points[i].y, points[i+1].y - 1);
+        }
+      }
+      stops = scrollStops(points);
       paint();
     };
 

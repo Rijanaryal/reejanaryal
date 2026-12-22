@@ -12,38 +12,45 @@ export default function ZipReveal() {
   useEffect(() => {
     if (done) return;
     const finish = () => setDone(true);
-    if (location.hash || window.scrollY > 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if ((location.hash && location.hash !== "#top") || window.scrollY > 8 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       finish();
       return;
     }
-    const start = performance.now();
+    let start: number | undefined;
     let frame = 0;
+    let w = 0, h = 0;
+    const resize = () => {
+      w = cover.current?.clientWidth ?? 0;
+      h = cover.current?.clientHeight ?? 0;
+    };
+    resize();
+    window.addEventListener("resize", resize);
     function draw(now: number) {
       if (!left.current || !right.current || !slider.current || !cover.current) return;
-      const w = cover.current.clientWidth;
-      const h = cover.current.clientHeight;
-      const t = Math.min(1, Math.max(0, (now - start) / 2950));
-      const progress = (1 - Math.cos(Math.PI * t)) / 2;
-      const y = 20 + progress * h * 1.55;
+      if (!w || !h) return finish();
+      start ??= now;
+      const t = Math.min(1, (now - start) / 2600);
+      const progress = t * (.65 + .35 * t);
+      const y = 30 + progress * h * 1.76;
       // Follow the lavender/plum split, keeping both fabric edges joined below the pull.
-      const center = (v: number) => w * (.28 + .52 * v - .06 * Math.sin(Math.PI * v) + .025 * Math.sin(4 * Math.PI * v));
+      const center = (v: number) => w * (.5 - .17 * Math.cos(Math.PI * v));
       let a = "", b = "";
       // Start both dash patterns at the closed end so the teeth stay aligned.
-      for (let i = 100; i >= 0; i--) {
-        const row = -40 + (h + 80) * i / 100;
+      for (let i = 56; i >= 0; i--) {
+        const row = -40 + (h + 80) * i / 56;
         const v = row / h;
         const spread = w * Math.pow(Math.max(0, (y - row) / h), 1.6) * 1.95;
         const x = center(v);
-        const command = i === 100 ? "M" : "L";
-        a += `${command}${x - spread} ${row}`;
-        b += `${command}${x + spread} ${row}`;
+        const command = i === 56 ? "M" : "L";
+        a += `${command}${(x - spread).toFixed(2)} ${row.toFixed(2)}`;
+        b += `${command}${(x + spread).toFixed(2)} ${row.toFixed(2)}`;
       }
       left.current.setAttribute("d", a + ` H-60 V${h + 40} Z`);
       right.current.setAttribute("d", b + ` H${w + 60} V${h + 40} Z`);
       const slope = (center((y + 1) / h) - center((y - 1) / h)) / 2;
       const angle = -Math.atan(slope) * 180 / Math.PI;
       slider.current.setAttribute("transform", `translate(${center(y / h)} ${y}) rotate(${angle}) scale(${w < 600 ? .58 : .78})`);
-      cover.current.style.background = "transparent";
+      if (now === start) cover.current.dataset.ready = "true";
       if (t < 1) frame = requestAnimationFrame(draw);
       else finish();
     }
@@ -56,6 +63,7 @@ export default function ZipReveal() {
     window.addEventListener("keydown", key);
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", key);
     };
@@ -64,7 +72,11 @@ export default function ZipReveal() {
   if (done) return null;
   return (
     <button ref={cover} className="zip-cover" aria-label="Skip zipper introduction" onClick={() => setDone(true)}>
-      <svg width="100%" height="100%" aria-hidden="true">
+      <svg className="zip-rest" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0H33C33 33 67 67 67 100H0Z" fill="#816a97"/>
+        <path d="M33 0C33 33 67 67 67 100" vectorEffect="non-scaling-stroke" fill="none" stroke="#efd399" strokeDasharray="2.5 2" strokeWidth="9"/>
+      </svg>
+      <svg className="zip-moving" width="100%" height="100%" aria-hidden="true">
         <defs>
           <linearGradient id="zip-cloth" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="52%" y2="75%">
             <stop stopColor="#261d34"/><stop offset=".72" stopColor="#59446d"/><stop offset="1" stopColor="#382943"/>

@@ -1,0 +1,10 @@
+.flock{position:absolute;top:57%;left:0;width:14%;height:14%;animation:cross 19s linear infinite;pointer-events:none}
+.flock svg{position:absolute;fill:#382637;height:auto}
+.flock g{animation:beat .48s ease-in-out infinite alternate}
+@keyframes beat{to{transform:scaleY(-.7)}}
+@keyframes cross{
+  from{transform:translate(730%,1vh)}
+  45%{transform:translate(360%,-3vh)}
+  to{transform:translate(-150%,2vh)}
+}
+@media(prefers-reduced-motion:reduce){.flock{display:none}}

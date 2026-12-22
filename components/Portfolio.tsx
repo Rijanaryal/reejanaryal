@@ -12,13 +12,25 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ParticlePortrait from "./ParticlePortrait";
 import SmoothScroll from "./SmoothScroll";
 import LightBeam from "./LightBeam";
+import MoonCity, { DescendingRider } from "./MoonCity";
 import CityFooter from "./CityFooter";
 import Wordmark from "./Wordmark";
 import Contributions from "./Contributions";
 import CodeStudio from "./CodeStudio";
 import PortfolioAssistant from "./PortfolioAssistant";
 import ZipReveal from "./ZipReveal";
+import Valley from "./Valley";
 import { projects, skills, type Project } from "@/lib/portfolio";
+
+function SkyLetters({ text, start }: { text: string; start: number }) {
+  return <span aria-label={text}>{Array.from(text, (letter, i) => (
+    <span key={i} aria-hidden="true" className={letter === "." ? "sky-letter splash-period" : "sky-letter"}
+      style={{animationDelay: (start + i * (start ? 125 : 26)) + "ms"}}>
+      <span className={letter === "L" && start > 0 ? "capital-l" : undefined}>{letter === " " ? "\u00a0" : letter}</span>
+      {start > 0 && letter !== "." && <i className="impact" />}
+    </span>
+  ))}</span>;
+}
 
 function ChapterCurve({ id }: { id: string }) {
   return (
@@ -67,7 +79,6 @@ function ProjectPreview({ project, onClose }: { project: Project; onClose: () =>
 
 export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const cursorRef = useRef<HTMLDivElement>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [hoveredProject, setHoveredProject] = useState<Project | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -163,23 +174,6 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
   }, [reduceMotion]);
 
   useEffect(() => {
-    const cursor = cursorRef.current;
-    if (!cursor || window.matchMedia("(pointer: coarse)").matches) return;
-    const onMove = (e: MouseEvent) => {
-      cursor.style.left = e.clientX + "px";
-      cursor.style.top = e.clientY + "px";
-      cursor.classList.toggle("cursor-visible", !(e.target instanceof Element && e.target.closest("#studio, .assistant-panel")));
-    };
-    const onLeave = () => cursor.classList.remove("cursor-visible");
-    window.addEventListener("mousemove", onMove);
-    document.documentElement.addEventListener("mouseleave", onLeave);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      document.documentElement.removeEventListener("mouseleave", onLeave);
-    };
-  }, []);
-
-  useEffect(() => {
     document.body.style.overflow = selectedProject || menuOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [selectedProject, menuOpen]);
@@ -205,7 +199,6 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
     <>
       <SmoothScroll />
       <ZipReveal />
-      <div ref={cursorRef} aria-hidden="true" className="custom-cursor"><span>↗</span></div>
       <header className="topbar">
         <div className="brand-tools">
           <a href="#top" className="wordmark"><Wordmark stacked /></a>
@@ -244,9 +237,10 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
 
       <main id="top">
         <section className="intro-splash">
+          <Valley />
           <div className="splash-noise"/>
-          <span className="splash-overline">A DIGITAL SPACE BY</span>
-          <h1><span>RIJAN</span><span>ARYAL<span className="splash-period">.</span></span></h1>
+          <span className="splash-overline"><SkyLetters text="A DIGITAL SPACE BY" start={0}/></span>
+          <h1 aria-label="Rijan Aryal"><SkyLetters text="RIJAN" start={480}/><SkyLetters text="ARYAL." start={850}/></h1>
           <div className="splash-bottom"><span>DEVELOPER · BUILDER · CSIT STUDENT</span><span>SCROLL TO ENTER ↓</span></div>
         </section>
 
@@ -301,7 +295,8 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
             </div>
             <div className="project-route-label"><span>THE FILAMENT</span><span>01 — 06</span></div>
             <div className="filament-origin" data-beam-node="" aria-hidden="true" />
-            <div className="project-list" id="project-list">
+            <div className="project-list" id="project-list" style={{ "--steps": projects.length - 1 } as React.CSSProperties}>
+              <div className="project-stage">
               {projects.map((project, i) => (
                 <button
                   className={`project-row project-row-${i + 1} ${hoveredProject?.number === project.number ? "project-row-active" : ""}`}
@@ -328,17 +323,19 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
                   <span className="project-arrow"><ArrowUpRight/></span>
                 </button>
               ))}
+              </div>
             </div>
             <a className="all-projects" href="https://github.com/Rijanaryal?tab=repositories" target="_blank" rel="noreferrer">EXPLORE ALL REPOSITORIES <ArrowUpRight size={16}/></a>
           </section>
 
           <section className="statement-section">
-            <div className="statement-bg-word">THINK</div>
             <div className="statement-content reveal-up">
               <span className="section-kicker">03 / MY APPROACH</span>
               <h2 className="display-title">Good code is<br/><em>only the start.</em></h2>
               <p>Strong software is more than a working feature. It’s clear thinking, a maintainable foundation, and a considered experience from the first click to the last.</p>
             </div>
+            <MoonCity />
+            <span className="approach-turn" data-beam-node="" aria-hidden="true"/>
             <div className="approach-cards">
               <article className="approach-card"><Code2/><span>01</span><h3>Curiosity</h3><p>Keep asking questions, exploring ideas and learning the tools behind better solutions.</p><i data-beam-node="" /></article>
               <article className="approach-card"><Layers3/><span>02</span><h3>Clarity</h3><p>Make complex ideas easier to understand through clean structure and purposeful decisions.</p><i data-beam-node="" /></article>
@@ -375,6 +372,7 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
         </section>
 
         <Contributions />
+        <DescendingRider />
         <span className="trail-node trail-floor" data-beam-node="" aria-hidden="true" />
         </div>
         <CityFooter />

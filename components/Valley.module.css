@@ -1,0 +1,136 @@
+.scene,.panorama,.sky,.horizon {
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none
+}
+.scene{
+  z-index:-2;background:linear-gradient(#bcacd8,#ffc69a);
+}
+.scene::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(transparent 82%,#160f21c9)
+}
+.horizon{
+  clip-path:polygon(0 0,100% 0,100% 72%,92% 70%,87% 72%,81% 69%,78% 70%,73% 68%,69% 70%,63% 66%,0 74%)
+}
+.sun{
+  position:absolute;left:77%;top:36%;width:min(13vw,23svh);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(#ffcd66,#ffa535);
+  box-shadow:0 0 65px #ffad4477;
+  animation:sunset 9s infinite alternate ease-in-out
+}
+.sun::before{
+  content:"";position:absolute;inset:-100%;border-radius:50%;
+  background:radial-gradient(#fff9bb77,transparent 68%);animation:shine 3.6s infinite alternate ease-in-out
+}
+@keyframes shine{from{transform:scale(.85)}to{transform:scale(1.25)}}
+@keyframes sunset{
+  0%,35%{top:var(--high,36%)}
+  91%,100%{top:77%;box-shadow:0 0 65px 28px #ff9932a1}
+}
+.roof{position:absolute;right:0;bottom:26%;width:min(34vw,61svh);overflow:visible;transform:translateY(30%)}
+.jump{animation:land 2s .35s both linear}
+.torso{transform-origin:0 -102px;animation:lean 2s .35s both}
+.arm{transform-origin:-25px -195px;animation:reach 2s .35s both,wave 1.85s 2.36s}
+.hello{opacity:0;transform-origin:-43px -225px;animation:greet 2.2s 4.45s both}
+.peaks{position:absolute;bottom:0;left:0;width:100%;height:85%;mask-image:linear-gradient(transparent 28%,#000 56%);filter:brightness(1.08) saturate(.84)}
+.sun,.moon{transition:opacity .7s,translate 1s ease}
+.moon{
+  position:absolute;left:77%;top:var(--high,36%);width:min(11vw,18svh);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;opacity:0;translate:0 22vh;
+  background:radial-gradient(circle at 30% 32%,#bdc9e066 0 9%,transparent 12%),
+    radial-gradient(circle at 68% 72%,#9da8ca44 0 13%,transparent 18%),
+    radial-gradient(circle at 36% 32%,#fffef0 20%,#e8eeff 60%,#afc1e9);
+  box-shadow:0 0 28px #e5eaff99,0 0 90px #b2c6ff88
+}
+:global(html[data-theme="dark"]) .sun{opacity:0;translate:0 32vh}
+:global(html[data-theme="dark"]) .moon{opacity:1;translate:0 0}
+.crouch,.face,.hands{opacity:0}
+.crouch{animation:brace .75s 1.91s steps(1)}
+.standing{animation:rise .75s 1.91s steps(1)}
+@keyframes brace{from{opacity:1}to{opacity:0}}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.face{transform-origin:0 -230px;animation:look 2.2s 4.45s both}
+.topi{transform-origin:0 -239px;scale:.93 .76;translate:0 2px;animation:putOnTopi .65s 6.75s both}
+.torso>path:first-child{transform-origin:0 -215px;animation:tuckHair .26s 6.98s forwards}
+@keyframes tuckHair{to{transform:scale(.82,.81)}}
+@keyframes putOnTopi{
+  0%{opacity:0;transform:translateY(-19px) rotate(-8deg)}
+  45%{opacity:1}
+  80%{transform:translateY(1px) rotate(1deg)}
+  100%{opacity:1;transform:none}
+}
+@keyframes look{0%,100%{opacity:0;transform:translateX(-11px) scaleX(.12)}16%,84%{opacity:1;transform:none}}
+.hands{animation:clean 1.6s 2.85s both}
+.palm{animation:brush .38s 2.85s 4}
+@keyframes clean{0%,100%{opacity:0;transform:translateY(24px)}18%,80%{opacity:1;transform:none}}
+@keyframes brush{50%{transform:translate(-10px,5px)}}
+@keyframes greet{
+  0%,100%{opacity:0;transform:scale(.72)}
+  14%{opacity:1;transform:scale(1.06)}
+  23%,85%{opacity:1;transform:scale(1)}
+}
+@keyframes wave{
+  0%,100%{transform:rotate(0)}
+  22%,49%,76%{transform:rotate(122deg)}
+  35%,62%{transform:rotate(101deg)}
+}
+.front,.back{transform-origin:0 -100px;animation:stride 2s .35s both}
+.back{--angle:-56deg}
+.front{--angle:43deg}
+:global(body:has(.zip-cover)) .scene *{animation-play-state:paused}
+@keyframes land{
+  0%{transform:translate(415px,-65px);animation-timing-function:ease-out}
+  42%{transform:translate(170px,-290px);animation-timing-function:ease-in}
+  78%{transform:translate(0,0)}
+  84%{transform:scaleY(.91)}
+  100%{transform:none}
+}
+@keyframes lean{0%,45%{transform:rotate(-24deg)}75%{transform:rotate(-7deg)}84%{transform:rotate(-26deg)}100%{transform:none}}
+@keyframes reach{0%,45%{transform:rotate(105deg)}80%{transform:rotate(8deg)}100%{transform:none}}
+@keyframes stride{0%,42%{transform:rotate(var(--angle))}76%,100%{transform:none}}
+.scarf{animation:wind 1.6s infinite alternate ease-in-out}
+.tail{animation:flutter 1.2s infinite alternate ease-in-out}
+@keyframes flutter{from{transform:rotate(4deg)}to{transform:rotate(-12deg)}}
+@keyframes wind{
+  50%{d:path("M0 0C125 32 175 -10 302 20S466 60 528 33L564 18L526 45L558 40C455 93 422 69 306 52S89 50 0 19Z")}
+  100%{d:path("M0 0C125 -5 175 -33 302 4S466 -4 528 -13L564 -16L526 -3L558 1C455 9 422 78 306 33S89 23 0 19Z")}
+}
+.leaf{position:absolute;left:-6vw;animation:drift linear infinite}
+.leaf::before{
+  content:"";display:block;aspect-ratio:2.1;border-radius:100% 0;
+  background:linear-gradient(150deg,#ab4824 49%,#f49633 51%,#863c21 68%);
+  animation:tumble 2.4s infinite linear
+}
+.leaf:nth-child(odd)::before{animation-duration:1.7s;filter:brightness(.72)}
+@keyframes tumble{to{transform:rotateZ(360deg) rotateX(720deg)}}
+@keyframes drift{
+  0%{transform:translate(0,0)}
+  30%{transform:translate(30vw,-6svh)}
+  50%{transform:translate(55vw,5svh)}
+  80%{transform:translate(89vw,-9svh)}
+  100%{transform:translate(114vw,0)}
+}
+@media(max-aspect-ratio:1/1){
+  .scene{--high:51%}
+  .panorama{width:150%;left:-16%}
+  .peaks{height:78%}
+  .sun,.moon{width:21vw;left:59%}
+  .roof{width:min(59vw,44svh);bottom:23%;right:-14%}
+}
+@media(prefers-reduced-motion:reduce){
+  .hello{opacity:1}
+  .scene *,.scene ::before,.scene ::after{animation:none!important}
+  .sun{top:var(--high,36%)}
+
+}
+
+.dust circle{opacity:0;animation:scatter .75s ease-out both}
+@keyframes scatter{
+  0%{opacity:0}
+  9%{opacity:.9}
+  50%{transform:translate(calc(var(--dx)*.64),var(--dy));opacity:.65}
+  100%{transform:translate(var(--dx),0);opacity:0}
+}
+.torso>.arm,.torso>.arm+path{animation:lower 1.6s 2.85s both}
+.torso>.arm{animation:reach 2s .35s both,lower 1.6s 2.85s both}
+@keyframes lower{0%,100%{opacity:1}18%,80%{opacity:0}}

@@ -13,7 +13,7 @@
 .header, .panel { max-width: 1080px; margin: auto; }
 .header, .meta, .header a, .meta div { display: flex; align-items: center; gap: 8px; }
 .header, .meta { justify-content: space-between; flex-wrap: wrap; }
-.header { margin-bottom: 24px; gap: 16px; }
+.header { margin-bottom: clamp(68px, 8vw, 100px); gap: 16px; }
 .header h2 { font: 400 clamp(32px, 4.5vw, 64px)/1 var(--font-display); letter-spacing: -.035em; }
 .header a { font-size: 15px; padding: 6px 0; border-bottom: 1px solid var(--lilac); }
 .header a:hover { color: white; }
@@ -49,3 +49,4 @@
 button.cell:is(:hover,:focus-visible) { outline: 2px solid currentColor; outline-offset: 1px; }
 .meta div { gap: 4px; }
 .meta i { width: 12px; }
+

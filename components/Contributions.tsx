@@ -45,7 +45,7 @@ export default function Contributions() {
           <Github size={18} /> @rijanaryal <ArrowUpRight size={16} />
         </a>
       </div>
-      <div className={styles.panel}>
+      <div className={styles.panel} data-landing-panel="">
         {days?.length ? <>
           <p>{total} contributions in the last year</p>
           <div className={styles.scroll} ref={scroll}>
