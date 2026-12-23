@@ -28,10 +28,10 @@
   91%,100%{top:77%;box-shadow:0 0 65px 28px #ff9932a1}
 }
 .roof{position:absolute;right:0;bottom:26%;width:min(34vw,61svh);overflow:visible;transform:translateY(30%)}
-.jump{animation:land 2s .35s both linear}
-.torso{transform-origin:0 -102px;animation:lean 2s .35s both}
-.arm{transform-origin:-25px -195px;animation:reach 2s .35s both,wave 1.85s 2.36s}
-.hello{opacity:0;transform-origin:-43px -225px;animation:greet 2.2s 4.45s both}
+.jump{animation:land 3.4s .2s both linear}
+.torso{transform-origin:0 -102px;animation:lean 3.4s .2s both}
+.arm{transform-origin:-25px -195px;animation:reach 3.4s .2s both,wave 1.85s 3.61s}
+.hello{opacity:0;transform-origin:-43px -225px;animation:greet 2.2s 5.392s both}
 .peaks{position:absolute;bottom:0;left:0;width:100%;height:85%;mask-image:linear-gradient(transparent 28%,#000 56%);filter:brightness(1.08) saturate(.84)}
 .sun,.moon{transition:opacity .7s,translate 1s ease}
 .moon{
@@ -45,13 +45,14 @@
 :global(html[data-theme="dark"]) .sun{opacity:0;translate:0 32vh}
 :global(html[data-theme="dark"]) .moon{opacity:1;translate:0 0}
 .crouch,.face,.hands{opacity:0}
-.crouch{animation:brace .75s 1.91s steps(1)}
-.standing{animation:rise .75s 1.91s steps(1)}
+.crouch{animation:brace .75s 2.852s steps(1)}
+.standing{animation:rise .75s 2.852s steps(1)}
 @keyframes brace{from{opacity:1}to{opacity:0}}
 @keyframes rise{from{opacity:0}to{opacity:1}}
-.face{transform-origin:0 -230px;animation:look 2.2s 4.45s both}
-.topi{transform-origin:0 -239px;scale:.93 .76;translate:0 2px;animation:putOnTopi .65s 6.75s both}
-.torso>path:first-child{transform-origin:0 -215px;animation:tuckHair .26s 6.98s forwards}
+.torso{--look-duration:2.2s;--look-delay:5.392s}
+.face{transform-origin:0 -230px;animation:look var(--look-duration) var(--look-delay) both}
+.topi{transform-origin:0 -239px;scale:.93 .76;translate:0 2px;animation:putOnTopi .65s 7.692s both}
+.torso>path:first-child{transform-origin:0 -215px;animation:tuckHair .26s 7.922s forwards}
 @keyframes tuckHair{to{transform:scale(.82,.81)}}
 @keyframes putOnTopi{
   0%{opacity:0;transform:translateY(-19px) rotate(-8deg)}
@@ -60,8 +61,8 @@
   100%{opacity:1;transform:none}
 }
 @keyframes look{0%,100%{opacity:0;transform:translateX(-11px) scaleX(.12)}16%,84%{opacity:1;transform:none}}
-.hands{animation:clean 1.6s 2.85s both}
-.palm{animation:brush .38s 2.85s 4}
+.hands{animation:clean 1.6s 3.792s both}
+.palm{animation:brush .38s 3.792s 4}
 @keyframes clean{0%,100%{opacity:0;transform:translateY(24px)}18%,80%{opacity:1;transform:none}}
 @keyframes brush{50%{transform:translate(-10px,5px)}}
 @keyframes greet{
@@ -74,12 +75,12 @@
   22%,49%,76%{transform:rotate(122deg)}
   35%,62%{transform:rotate(101deg)}
 }
-.front,.back{transform-origin:0 -100px;animation:stride 2s .35s both}
+.front,.back{transform-origin:0 -100px;animation:stride 3.4s .2s both}
 .back{--angle:-56deg}
 .front{--angle:43deg}
 :global(body:has(.zip-cover)) .scene *{animation-play-state:paused}
 @keyframes land{
-  0%{transform:translate(415px,-65px);animation-timing-function:ease-out}
+  0%{transform:translate(520px,-65px);animation-timing-function:ease-out}
   42%{transform:translate(170px,-290px);animation-timing-function:ease-in}
   78%{transform:translate(0,0)}
   84%{transform:scaleY(.91)}
@@ -88,13 +89,20 @@
 @keyframes lean{0%,45%{transform:rotate(-24deg)}75%{transform:rotate(-7deg)}84%{transform:rotate(-26deg)}100%{transform:none}}
 @keyframes reach{0%,45%{transform:rotate(105deg)}80%{transform:rotate(8deg)}100%{transform:none}}
 @keyframes stride{0%,42%{transform:rotate(var(--angle))}76%,100%{transform:none}}
-.scarf{animation:wind 1.6s infinite alternate ease-in-out}
+.scarf,.coat,.coatFold{animation:wind 1.6s infinite alternate ease-in-out}
+/* The heavier hem follows the scarf with a slight delay. */
+.coat,.coatFold{animation-delay:.22s}
+.coat{
+  --middle:path("M-14 -212L-31 -201L-24 -153L-29 -129L-31 -73L-12 -76L-7 -83L-5 -76Q26 -69 54 -76L74 -78L67 -83L99 -91Q57 -89 30 -128L24 -149L30 -198L10 -211Z");
+  --end:path("M-14 -212L-31 -201L-24 -153L-29 -129L-28 -76L-10 -78L-5 -86L-3 -79Q25 -72 58 -82L78 -92L70 -94L97 -114Q62 -102 30 -128L24 -149L30 -198L10 -211Z");
+}
+.coatFold{
+  --middle:path("M-22 -197L-8 -155L-18 -127L-25 -82L-24 -129L-20 -157ZM20 -133Q42 -92 84 -89L59 -86Z");
+  --end:path("M-22 -197L-8 -155L-18 -127L-22 -85L-24 -129L-20 -157ZM20 -133Q42 -98 83 -107L62 -96Z");
+}
 .tail{animation:flutter 1.2s infinite alternate ease-in-out}
 @keyframes flutter{from{transform:rotate(4deg)}to{transform:rotate(-12deg)}}
-@keyframes wind{
-  50%{d:path("M0 0C125 32 175 -10 302 20S466 60 528 33L564 18L526 45L558 40C455 93 422 69 306 52S89 50 0 19Z")}
-  100%{d:path("M0 0C125 -5 175 -33 302 4S466 -4 528 -13L564 -16L526 -3L558 1C455 9 422 78 306 33S89 23 0 19Z")}
-}
+@keyframes wind{50%{d:var(--middle)}100%{d:var(--end)}}
 .leaf{position:absolute;left:-6vw;animation:drift linear infinite}
 .leaf::before{
   content:"";display:block;aspect-ratio:2.1;border-radius:100% 0;
@@ -131,6 +139,6 @@
   50%{transform:translate(calc(var(--dx)*.64),var(--dy));opacity:.65}
   100%{transform:translate(var(--dx),0);opacity:0}
 }
-.torso>.arm,.torso>.arm+path{animation:lower 1.6s 2.85s both}
-.torso>.arm{animation:reach 2s .35s both,lower 1.6s 2.85s both}
+.torso>.arm,.torso>.arm+path{animation:lower 1.6s 3.792s both}
+.torso>.arm{animation:reach 3.4s .2s both,lower 1.6s 3.792s both}
 @keyframes lower{0%,100%{opacity:1}18%,80%{opacity:0}}

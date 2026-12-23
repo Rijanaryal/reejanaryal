@@ -9,6 +9,21 @@ const leaves = [
   [56, 9, -1, 7], [49, 13, -4, 11], [65, 15, -9, 16], [27, 18, -2, 8],
 ];
 
+const waves = [[-12, 103, 19], [60, -37, 47], [-6, -65, 23]];
+const scarfFrames = waves.map(([a,b,c]) =>
+  "M0 -6C130 "+(a-16)+" 260 "+(b-16)+" 390 "+(c-16)+"S490 "+(c-8)+" 528 "+(c-5)+
+  "L564 "+(c-16)+" 535 "+c+" 558 "+(c+4)+" 528 "+(c+11)+
+  "C490 "+(c+24)+" 520 "+(2*c-b+16)+" 390 "+(c+16)+
+  "C260 "+(b+16)+" 130 "+(a+16)+" 0 26Z"
+);
+
+function FlyingScarf() {
+  return (
+    <path className={styles.scarf} fill="#b32324" d={scarfFrames[0]}
+        style={{"--middle": 'path("' + scarfFrames[1] + '")', "--end": 'path("' + scarfFrames[2] + '")'} as React.CSSProperties}/>
+  );
+}
+
 export default function Valley() {
   return (
     <div className={styles.scene} aria-hidden="true">
@@ -28,7 +43,7 @@ export default function Valley() {
           <g className={styles.dust} fill="#995c40">
             {Array.from({length:18}, (_, i) => (
               <circle key={i} cx={i%2 ? 30 : -30} cy={i%2 ? -6 : 6} r={2+i%5}
-                style={{"--dx": (i%2?1:-1)*(44+i*7)+"px","--dy": -(25+i*19%74)+"px",animationDelay: (1910+i*7)+"ms"} as React.CSSProperties}/>
+                style={{"--dx": (i%2?1:-1)*(44+i*7)+"px","--dy": -(25+i*19%74)+"px",animationDelay: (2852+i*7)+"ms"} as React.CSSProperties}/>
             ))}
           </g>
           <g className={styles.hello}>
@@ -49,8 +64,8 @@ export default function Valley() {
               <path d="M-11 -213L-18 -229L-16 -236L-21 -235L-14 -244L-16 -247L-6 -249L-3 -254L-3 -250L11 -252L8 -249L18 -244L15 -243L21 -235L17 -235L15 -223L10 -215L12 -207L-12 -205Z"/>
               <path className={styles.arm} d="M-22 -204Q-36 -200 -36 -181L-42 -150L-42 -119L-38 -118L-39 -110L-32 -99L-28 -102L-32 -120L-25 -150L-13 -188Z"/>
               <path d="M18 -205Q36 -201 35 -174L42 -149L39 -114L31 -110L29 -148L17 -174Z"/>
-              <path d="M-14 -212L-31 -201L-24 -153L-29 -129L-33 -74L-13 -77L-8 -84L-6 -77Q23 -77 55 -67L73 -72L66 -76L93 -93Q56 -97 30 -128L24 -149L30 -198L10 -211Z"/>
-              <path fill="#331b32" d="M-22 -197L-8 -155L-18 -127L-27 -83L-24 -129L-20 -157ZM20 -133Q38 -96 80 -92L58 -83Z"/>
+              <path className={styles.coat} d="M-14 -212L-31 -201L-24 -153L-29 -129L-33 -74L-13 -77L-8 -84L-6 -77Q23 -77 55 -67L73 -72L66 -76L93 -93Q56 -97 30 -128L24 -149L30 -198L10 -211Z"/>
+              <path className={styles.coatFold} fill="#331b32" d="M-22 -197L-8 -155L-18 -127L-27 -83L-24 -129L-20 -157ZM20 -133Q38 -96 80 -92L58 -83Z"/>
               <path fill="#901923" d="M-22 -213Q-8 -225 17 -216L27 -204L15 -197L-14 -204L-24 -205Z"/>
               <path fill="#d33325" d="M-20 -212L14 -216L-13 -210L14 -202Z"/>
               <g className={styles.face}>
@@ -77,7 +92,7 @@ export default function Valley() {
               </g>
               <g transform="translate(-8 -211) scale(.61)">
                 <path className={styles.tail} fill="#891722" d="M0 1Q54 5 115 57T235 92L304 102Q275 87 212 84Q172 85 111 36T0 1Z"/>
-                <path className={styles.scarf} fill="#b32324" d="M0 0C125 -12 175 81 302 27S466 26 528 19L564 16L526 28L558 32C455 49 422 -1 306 56S89 17 0 19Z"/>
+                <FlyingScarf/>
               </g>
             </g>
             </g>

@@ -20,12 +20,13 @@ import CodeStudio from "./CodeStudio";
 import PortfolioAssistant from "./PortfolioAssistant";
 import ZipReveal from "./ZipReveal";
 import Valley from "./Valley";
+import LandingName from "./LandingName";
 import { projects, skills, type Project } from "@/lib/portfolio";
 
 function SkyLetters({ text, start }: { text: string; start: number }) {
   return <span aria-label={text}>{Array.from(text, (letter, i) => (
     <span key={i} aria-hidden="true" className={letter === "." ? "sky-letter splash-period" : "sky-letter"}
-      style={{animationDelay: (start + i * (start ? 125 : 26)) + "ms"}}>
+      style={{animationDelay: (start + i * (start ? 55 : 26)) + "ms"}}>
       <span className={letter === "L" && start > 0 ? "capital-l" : undefined}>{letter === " " ? "\u00a0" : letter}</span>
       {start > 0 && letter !== "." && <i className="impact" />}
     </span>
@@ -112,7 +113,7 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
         scrollTrigger: { trigger: ".intro-splash", start: "top top", end: "77% top", scrub: true, invalidateOnRefresh: true }
       });
       gsap.to(".splash-overline, .splash-bottom", {
-        y: -55, opacity: 0, filter: "blur(5px)", ease: "none",
+        y: -55, opacity: 0, ease: "none",
         scrollTrigger: { trigger: ".intro-splash", start: "top top", end: "+=42%", scrub: 1.1 }
       });
       gsap.fromTo(".hero", { opacity: 0.25, y: 65, scale: 0.98 }, {
@@ -163,7 +164,6 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
           scrollTrigger: { trigger: el, start: "top 100%", end: "center 45%", scrub: 1.1 }
         });
         gsap.to(el, {
-          xPercent: 12,
           yPercent: i % 2 ? -11 : 11,
           ease: "none",
           scrollTrigger: { trigger: ".zigzag-section", start: "top bottom", end: "bottom top", scrub: 0.55 }
@@ -240,7 +240,22 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
           <Valley />
           <div className="splash-noise"/>
           <span className="splash-overline"><SkyLetters text="A DIGITAL SPACE BY" start={0}/></span>
-          <h1 aria-label="Rijan Aryal"><SkyLetters text="RIJAN" start={480}/><SkyLetters text="ARYAL." start={850}/></h1>
+          <h1 aria-label="Rijan Aryal">
+            <LandingName/>
+            <svg className="name-orbit" aria-hidden="true" viewBox="0 0 540 220" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="orbit-ink">
+                  <stop stopColor="currentColor"/>
+                  <stop offset=".31" stopColor="currentColor" stopOpacity="0"/>
+                  <stop offset=".69" stopColor="currentColor" stopOpacity="0"/>
+                  <stop offset="1" stopColor="currentColor"/>
+                </linearGradient>
+              </defs>
+              <path pathLength="1" fill="none" stroke="url(#orbit-ink)" strokeWidth="1.4"
+                d="M106 216 C-75 227 -6 140 209 72 S585 1 527 58 C493 92 398 136 296 172"/>
+              <polygon fill="currentColor" points="527,49 529,55 536,55 530.5,59 533,66 527,62 521,66 523.5,59 518,55 525,55"/>
+            </svg>
+          </h1>
           <div className="splash-bottom"><span>DEVELOPER · BUILDER · CSIT STUDENT</span><span>SCROLL TO ENTER ↓</span></div>
         </section>
 
@@ -297,6 +312,9 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
             <div className="filament-origin" data-beam-node="" aria-hidden="true" />
             <div className="project-list" id="project-list" style={{ "--steps": projects.length - 1 } as React.CSSProperties}>
               <div className="project-stage">
+              <div className="project-timeline" aria-hidden="true">
+                {projects.map(project => <span key={project.number}>{project.number}</span>)}
+              </div>
               {projects.map((project, i) => (
                 <button
                   className={`project-row project-row-${i + 1} ${hoveredProject?.number === project.number ? "project-row-active" : ""}`}

@@ -55,6 +55,8 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
     const rows = nodes.map(node => node.closest(".project-row"));
     const cards = Array.from(root.querySelectorAll<HTMLElement>(".project-row"));
     const list = root.querySelector<HTMLElement>(".project-list");
+    const stage = list?.querySelector<HTMLElement>(".project-stage");
+    const timeline = stage?.querySelector<HTMLElement>(".project-timeline");
     const phone = window.matchMedia("(max-width:560px)");
     let step = 0;
     const calendar = nodes.findIndex(node => node.dataset.beamNode === "calendar");
@@ -70,21 +72,38 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
       const target = innerHeight * 0.55 - bounds.top + finish * (innerHeight * 0.45 - (bounds.height - last));
       const y = reduce ? last : Math.min(last, Math.max(stops[0], target));
       const progress = (y - stops[0]) / (last - stops[0]);
-      if (step) {
+      let railEnd: Point | undefined;
+      if (step && timeline) {
+        const rail = timeline.getBoundingClientRect();
         const position = Math.max(0, Math.min(cards.length - 1, (y - stops[1]) / step));
+        const index = Math.floor(position);
+        const t = Math.max(0, Math.min(1, (position - index - .2) / .6));
+        const slide = index + t * t * (3 - 2 * t);
+        const active = Math.round(slide);
+        railEnd = {
+          x: rail.left - bounds.left + rail.width * slide / (cards.length - 1),
+          y: rail.bottom - bounds.top,
+        };
         cards.forEach((card, i) => {
-          // Hold each project still for half a step around its beam stop.
-          const offset = Math.max(-1, Math.min(1, position - i));
-          const slide = Math.sign(offset) * Math.max(0, Math.abs(offset) * 2 - 0.5);
-          card.style.setProperty("--slide", `${slide * 120}%`);
-          card.inert = i !== Math.round(position);
+          card.style.setProperty("--slide", `${(i - slide) * 105}%`);
+          card.inert = i !== active;
+          timeline.children[i]?.classList.toggle("is-current", i === active);
+          timeline.children[i]?.classList.toggle("is-complete", i < active);
         });
       }
       let tip = points[0];
       let path = `M ${tip.x} ${tip.y}`;
       for (let i = 1; i < points.length && y > stops[i - 1]; i++) {
-        const a = points[i - 1];
+        const a = tip;
         const b = points[i];
+        // Extend the incoming stroke to the live sticky rail, then trace it.
+        if (railEnd && i > 1 && i <= cards.length) {
+          if (i === 2) {
+            path += ` V ${railEnd.y} H ${railEnd.x}`;
+            tip = railEnd;
+          }
+          continue;
+        }
         const t = Math.min(1, (y - stops[i - 1]) / (stops[i] - stops[i - 1]));
         const dx = b.x - a.x;
         const dy = (b.y - a.y) * t;
@@ -96,10 +115,19 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
       core.setAttribute("d", path);
       head.setAttribute("cx", String(tip.x));
       head.setAttribute("cy", String(tip.y));
-      head.style.opacity = progress > 0 ? "1" : "0";
-      if (meterRef.current) meterRef.current.style.transform = `scaleY(${progress})`;
+      const onTimeline = step && y >= stops[1] && y <= stops[cards.length];
+      head.style.opacity = progress > 0 && !onTimeline ? "1" : "0";
+      if (meterRef.current) {
+        meterRef.current.style.transform = `scaleY(${progress})`;
+        meterRef.current.closest(".filament-meter")?.classList.toggle("is-active", progress > 0 && !reduce);
+      }
       rows.forEach((row, index) => {
         if (!row) return;
+        if (step) {
+          row.classList.toggle("is-lit", !cards[index - 1].inert);
+          row.classList.toggle("is-passed", y > stops[index] + step / 2);
+          return;
+        }
         const distance = y - stops[index];
         row.classList.toggle("is-lit", distance > -90 && distance < 170);
         row.classList.toggle("is-passed", distance >= 170);
@@ -109,14 +137,15 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
     const layout = () => {
       points = nodes.map(node => pointInRoot(node, root));
       step = 0;
-      if (phone.matches && !reduce && list && cards.length) {
-        const height = cards[0].offsetHeight;
+      if (phone.matches && !reduce && list && stage && timeline && cards.length > 1) {
+        const height = stage.offsetHeight;
         const start = list.getBoundingClientRect().top - root.getBoundingClientRect().top + height / 2;
         step = (list.offsetHeight - height) / (cards.length - 1);
         list.style.setProperty("--pin", `${innerHeight * 0.55 - height / 2}px`);
-        // Sticky cards overlap, so give each one a fixed stop along the right edge.
+        const rail = timeline.getBoundingClientRect();
+        const left = rail.left - root.getBoundingClientRect().left;
         cards.forEach((_, i) => {
-          points[i + 1] = { x: root.clientWidth * (i % 2 ? 0.965 : 0.905), y: start + i * step };
+          points[i + 1] = { x: left + rail.width * i / (cards.length - 1), y: start + i * step };
         });
       } else {
         cards.forEach(card => {
@@ -137,16 +166,23 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
         }
       }
       stops = scrollStops(points);
+      if (step && stage && timeline) {
+        const offset = timeline.offsetTop + timeline.offsetHeight - stage.offsetHeight / 2;
+        cards.forEach((_, i) => { points[i + 1].y += offset; });
+      }
       paint();
     };
 
     layout();
     const observer = new ResizeObserver(layout);
     observer.observe(root);
+    if (stage) observer.observe(stage);
+    phone.addEventListener("change", layout);
     window.addEventListener("resize", layout);
     if (!reduce) window.addEventListener("scroll", paint, { passive: true });
     return () => {
       observer.disconnect();
+      phone.removeEventListener("change", layout);
       window.removeEventListener("resize", layout);
       window.removeEventListener("scroll", paint);
     };

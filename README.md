@@ -11,7 +11,13 @@ npm install
 npm run dev
 ```
 
-Visit http://localhost:3000
+Visit http://localhost:3000 on this computer.
+
+To share on trusted Wi-Fi, run `npm run build` followed by `npm start`.
+This listens on all IPv4 interfaces. Run `ipconfig` and open
+`http://<Wi-Fi IPv4 address>:3000` on another device on the same network.
+Keep the server running and limit firewall access to trusted private networks.
+For access from other networks, use an HTTPS hosting service.
 
 For social preview images, set `SITE_URL` to the full public origin including `https://` before building. On Vercel the site also picks up `VERCEL_PROJECT_PRODUCTION_URL` when available.
 
