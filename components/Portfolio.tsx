@@ -11,6 +11,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ParticlePortrait from "./ParticlePortrait";
 import SmoothScroll from "./SmoothScroll";
+import { PulsePreview, PulseDetails, PulseResume, PulseStack } from "./DevPulse";
 import LightBeam from "./LightBeam";
 import MoonCity, { DescendingRider } from "./MoonCity";
 import CityFooter from "./CityFooter";
@@ -21,7 +22,7 @@ import PortfolioAssistant from "./PortfolioAssistant";
 import ZipReveal from "./ZipReveal";
 import Valley from "./Valley";
 import LandingName from "./LandingName";
-import { projects, skills, type Project } from "@/lib/portfolio";
+import { devPulse, projects, skills, type Project } from "@/lib/portfolio";
 
 function SkyLetters({ text, start }: { text: string; start: number }) {
   return <span aria-label={text}>{Array.from(text, (letter, i) => (
@@ -58,8 +59,8 @@ function ProjectPreview({ project, onClose }: { project: Project; onClose: () =>
           <div><span>PROJECT / {project.number}</span><h3>{project.name}</h3></div>
           <button onClick={onClose} aria-label="Close project preview"><X /></button>
         </div>
-        <div className="project-modal-screen">
-          {project.live ? (
+        <div className="project-modal-screen" data-lenis-prevent="">
+          {project === devPulse ? <PulseDetails project={project} /> : project.live ? (
             <iframe src={project.live} title={`${project.name} live preview`} loading="lazy"
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups" />
           ) : (
@@ -269,7 +270,7 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
             <a className="scroll-cue" href="#about"><span>SCROLL TO EXPLORE</span><ArrowDown size={16}/></a>
             <p className="hero-meta hero-meta-right">AVAILABLE FOR<br/>GOOD IDEAS & COLLABORATION</p>
           </div>
-          <div className="hero-index">01 — 06</div>
+          <div className="hero-index">01 — {projects[projects.length - 1].number}</div>
         </section>
 
         <section className="intro-section" id="about">
@@ -292,6 +293,7 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
           <div className="skill-strip">
             <span>MY TOOLKIT</span><div>{skills.map((skill) => <b key={skill}>{skill}</b>)}</div>
           </div>
+          <PulseResume project={devPulse} />
           <CodeStudio aiEnabled={aiEnabled} />
         </section>
 
@@ -303,12 +305,12 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
               <div className="section-kicker reveal-up"><span>02 / SELECTED WORK</span><span>IDEAS MADE TANGIBLE</span></div>
               <h2 className="display-title reveal-up">A few things<br/><em>I’ve built.</em></h2>
               <div className="work-intro reveal-up">
-                <p className="intro-lead">From campus to commerce.</p>
-                <p>Explore six projects across community tools, marketplaces and conversational AI. Select a project to see it in action.</p>
-                <a className="underlined-link" href="#project-list">BROWSE ALL SIX <ArrowDown size={15}/></a>
+                <p className="intro-lead">From campus tools to infrastructure.</p>
+                <p>Explore monitoring software, community tools, marketplaces and conversational AI.</p>
+                <a className="underlined-link" href="#project-list">BROWSE ALL {projects.length} <ArrowDown size={15}/></a>
               </div>
             </div>
-            <div className="project-route-label"><span>THE FILAMENT</span><span>01 — 06</span></div>
+            <div className="project-route-label"><span>THE FILAMENT</span><span>01 — {projects[projects.length - 1].number}</span></div>
             <div className="filament-origin" data-beam-node="" aria-hidden="true" />
             <div className="project-list" id="project-list" style={{ "--steps": projects.length - 1 } as React.CSSProperties}>
               <div className="project-stage">
@@ -327,16 +329,16 @@ export default function Portfolio({ aiEnabled }: { aiEnabled: boolean }) {
                     else window.open(project.live, "_blank", "noopener,noreferrer");
                   }}
                   key={project.number}
-                  aria-label={`Preview ${project.name}`}
+                  aria-label={project === devPulse ? "View Details for DevPulse" : `Preview ${project.name}`}
                 >
                   <span className="project-number">{project.number}</span>
-                  <div className={`project-art ${project.tone}`}><span>{project.mark}</span><i>0{ i + 1 }</i></div>
+                  <div className={`project-art ${project.tone}`}>{project === devPulse ? <PulsePreview /> : <><span>{project.mark}</span><i>{project.number}</i></>}</div>
                   <span className="beam-node" data-beam-node="" aria-hidden="true" />
                   <div className="project-info">
                     <span className="project-type">{project.type}</span>
                     <h3>{project.name}</h3>
                     <p>{project.description}</p>
-                    <span className="project-stack">{project.stack}</span>
+                    {project === devPulse ? <PulseStack /> : <span className="project-stack">{project.stack}</span>}
                   </div>
                   <span className="project-arrow"><ArrowUpRight/></span>
                 </button>

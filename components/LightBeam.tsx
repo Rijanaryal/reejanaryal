@@ -59,6 +59,7 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
     const timeline = stage?.querySelector<HTMLElement>(".project-timeline");
     const phone = window.matchMedia("(max-width:560px)");
     let step = 0;
+    let pinCenter = 0;
     const calendar = nodes.findIndex(node => node.dataset.beamNode === "calendar");
     let points: Point[];
     let stops: number[];
@@ -69,21 +70,20 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
       // Keep the tip at 55% of the viewport, letting it reach the floor at page end.
       const remaining = Math.max(0, bounds.bottom - innerHeight);
       const finish = Math.max(0, 1 - remaining / innerHeight);
-      const target = innerHeight * 0.55 - bounds.top + finish * (innerHeight * 0.45 - (bounds.height - last));
+      const center = step ? pinCenter : innerHeight * 0.55;
+      const target = center - bounds.top + finish * (innerHeight - center - (bounds.height - last));
       const y = reduce ? last : Math.min(last, Math.max(stops[0], target));
       const progress = (y - stops[0]) / (last - stops[0]);
-      let railEnd: Point | undefined;
+      const onRail = step && y >= stops[1] && y <= stops[cards.length];
       if (step && timeline) {
-        const rail = timeline.getBoundingClientRect();
+
         const position = Math.max(0, Math.min(cards.length - 1, (y - stops[1]) / step));
         const index = Math.floor(position);
         const t = Math.max(0, Math.min(1, (position - index - .2) / .6));
         const slide = index + t * t * (3 - 2 * t);
         const active = Math.round(slide);
-        railEnd = {
-          x: rail.left - bounds.left + rail.width * slide / (cards.length - 1),
-          y: rail.bottom - bounds.top,
-        };
+        timeline.style.setProperty("--fill", String(slide / (cards.length - 1)));
+        timeline.classList.toggle("tracing", y >= stops[1]);
         cards.forEach((card, i) => {
           card.style.setProperty("--slide", `${(i - slide) * 105}%`);
           card.inert = i !== active;
@@ -96,11 +96,11 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
       for (let i = 1; i < points.length && y > stops[i - 1]; i++) {
         const a = tip;
         const b = points[i];
-        // Extend the incoming stroke to the live sticky rail, then trace it.
-        if (railEnd && i > 1 && i <= cards.length) {
-          if (i === 2) {
-            path += ` V ${railEnd.y} H ${railEnd.x}`;
-            tip = railEnd;
+        // The sticky timeline draws its own stroke, independent of page scrolling.
+        if (step && i > 1 && i <= cards.length) {
+          if (i === cards.length && y > stops[i]) {
+            path += ` M ${b.x} ${b.y}`;
+            tip = b;
           }
           continue;
         }
@@ -115,8 +115,7 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
       core.setAttribute("d", path);
       head.setAttribute("cx", String(tip.x));
       head.setAttribute("cy", String(tip.y));
-      const onTimeline = step && y >= stops[1] && y <= stops[cards.length];
-      head.style.opacity = progress > 0 && !onTimeline ? "1" : "0";
+      head.style.opacity = progress > 0 && !onRail ? "1" : "0";
       if (meterRef.current) {
         meterRef.current.style.transform = `scaleY(${progress})`;
         meterRef.current.closest(".filament-meter")?.classList.toggle("is-active", progress > 0 && !reduce);
@@ -141,8 +140,11 @@ export default function LightBeam({ rootRef }: { rootRef: RefObject<HTMLDivEleme
         const height = stage.offsetHeight;
         const start = list.getBoundingClientRect().top - root.getBoundingClientRect().top + height / 2;
         step = (list.offsetHeight - height) / (cards.length - 1);
-        list.style.setProperty("--pin", `${innerHeight * 0.55 - height / 2}px`);
+        list.style.setProperty("--pin", `calc(55svh - ${height / 2}px)`);
+        pinCenter = parseFloat(getComputedStyle(stage).top) + height / 2;
         const rail = timeline.getBoundingClientRect();
+
+        timeline.style.setProperty("--travel", `${step * (cards.length - 1)}px`);
         const left = rail.left - root.getBoundingClientRect().left;
         cards.forEach((_, i) => {
           points[i + 1] = { x: left + rail.width * i / (cards.length - 1), y: start + i * step };
