@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, ArrowUpRight, LogOut, Minus, Sparkles, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Minus, Sparkles, X } from "lucide-react";
 import { projects } from "@/lib/portfolio";
 
 type Message = { role: "user" | "assistant"; content: string };
 type Provider = "local" | "openai" | "portfolio";
 const modes = { local: "Local AI", openai: "OpenAI", portfolio: "Portfolio guide" };
-const storageKey = "rijan-chat-demo";
-const allowance = 2;
 
 function Robot() {
   return (
@@ -39,68 +37,31 @@ function Reply({ content, question }: { content: string; question: string }) {
   </>;
 }
 
-function DemoAccess({ onEnter }: { onEnter: (name: string) => void }) {
-  const [signup, setSignup] = useState(false);
-  const [name, setName] = useState("");
-  return (
-    <form className="bot-gate" onSubmit={event => {
-      event.preventDefault();
-      onEnter(signup ? name.trim() || "New visitor" : "Demo visitor");
-    }}>
-      <h3>Continue the conversation</h3>
-      <p>You’ve used both guest questions. This is a demo. No real account or password is needed.</p>
-      <div className="bot-tabs">
-        <button type="button" aria-pressed={!signup} onClick={() => setSignup(false)}>Log in</button>
-        <button type="button" aria-pressed={signup} onClick={() => setSignup(true)}>Sign up</button>
-      </div>
-      {signup && <input value={name} maxLength={24} autoComplete="off" aria-label="Demo nickname"
-        placeholder="Choose a nickname (optional)" onChange={e => setName(e.target.value)} />}
-      <button className="bot-continue">{signup ? "Create demo profile" : "Log in as demo visitor"} <ArrowUpRight size={16}/></button>
-    </form>
-  );
-}
-
 export default function PortfolioAssistant() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [provider, setProvider] = useState<Provider>();
-  const [used, setUsed] = useState(0);
-  const [visitor, setVisitor] = useState("");
+  const [provider, setProvider] = useState<Provider>("portfolio");
   const list = useRef<HTMLDivElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const composer = useRef<HTMLInputElement>(null);
   const pending = useRef<AbortController | null>(null);
-  const gated = !visitor && used >= allowance;
+  const answered = messages.some(message => message.role === "assistant");
+  useEffect(() => () => pending.current?.abort(), []);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(storageKey) || "{}");
-      if (Number.isInteger(saved.used)) setUsed(Math.max(0, Math.min(allowance, saved.used)));
-      if (typeof saved.visitor === "string") setVisitor(saved.visitor.slice(0, 24));
-    } catch { /* Private browsing may disable storage. */ }
-    return () => pending.current?.abort();
-  }, []);
-
-  function saveAccess(count: number, name: string) {
-    setUsed(count);
-    setVisitor(name);
-    try {
-      sessionStorage.setItem(storageKey, JSON.stringify({ used: count, visitor: name }));
-    } catch { /* The in-memory demo still works. */ }
-  }
-
-  useEffect(() => {
-    if (!open) return;
+    if (!open || answered) return;
     const controller = new AbortController();
     fetch("/api/chat", { signal: controller.signal, cache: "no-store" })
-      .then(response => response.json())
-      .then(data => setProvider(data.provider))
-      .catch(() => { if (!controller.signal.aborted) setProvider(undefined); });
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!controller.signal.aborted && Object.hasOwn(modes, data?.provider)) setProvider(data.provider);
+      })
+      .catch(() => { /* Keep the default portfolio guide label. */ });
     return () => controller.abort();
-  }, [open]);
+  }, [open, answered]);
 
   useEffect(() => {
     const log = list.current;
@@ -110,11 +71,11 @@ export default function PortfolioAssistant() {
     // Keep long replies readable from their first line when the demo panel appears.
     const start = last.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop;
     log.scrollTop = last.clientHeight > log.clientHeight ? start : log.scrollHeight;
-  }, [messages, busy, open, gated, error]);
+  }, [messages, busy, open, answered, error]);
 
   useEffect(() => {
-    if (open && !gated && window.matchMedia("(pointer: fine)").matches) composer.current?.focus({ preventScroll: true });
-  }, [open, gated]);
+    if (open && !answered && window.matchMedia("(pointer: fine)").matches) composer.current?.focus({ preventScroll: true });
+  }, [open, answered]);
 
   function dismiss() {
     setOpen(false);
@@ -123,7 +84,7 @@ export default function PortfolioAssistant() {
 
   async function send(value: string) {
     const question = value.trim();
-    if (!question || gated || pending.current) return;
+    if (!question || answered || pending.current) return;
     const next: Message[] = [...messages, { role: "user", content: question }];
     const controller = new AbortController();
     pending.current = controller;
@@ -140,8 +101,8 @@ export default function PortfolioAssistant() {
       });
       const data = await response.json();
       if (!response.ok || !data.reply?.trim()) throw new Error(data.error || "No answer received. Please try again.");
+      if (Object.hasOwn(modes, data.mode)) setProvider(data.mode);
       setMessages([...next, { role: "assistant", content: data.reply }]);
-      if (!visitor) saveAccess(used + 1, "");
     } catch (err) {
       setMessages(messages);
       setInput(question);
@@ -162,20 +123,18 @@ export default function PortfolioAssistant() {
         <aside className="assistant-panel" aria-label="Rijan AI" onKeyDown={event => { if (event.key === "Escape") dismiss(); }}>
           <div className="assistant-head">
             <div className="assistant-avatar"><Robot /></div>
-            <div><b>Rijan AI</b><span>{provider ? modes[provider] : "Connecting…"} · {visitor ? `Demo / ${visitor}` : "Guest"}</span></div>
-            {visitor && <button disabled={busy} aria-label="Log out of demo" title="Log out of demo" onClick={() => saveAccess(used, "")}><LogOut size={17}/></button>}
+            <div><b>Rijan AI</b><span>{modes[provider]}</span></div>
             <button onClick={dismiss} aria-label="Minimize chat"><Minus size={20}/></button>
           </div>
           <div className="assistant-messages" ref={list} role="log" data-lenis-prevent="">
-            {!messages.length && !gated && <div className="bot-welcome">
-              <h3>Namaste{visitor ? `, ${visitor}` : ""}.</h3>
+            {!messages.length && !answered && <div className="bot-welcome">
+              <h3>Namaste.</h3>
               <p>{provider === "portfolio" ? "Ask about Rijan’s skills, projects or studies." :
                 "Ask me a question, explore Rijan’s work or get help with code."}</p>
               {["What has Rijan built?", "Rijan’s skills", ...(provider === "portfolio" ? ["Contact Rijan"] : ["Explain how a rainbow forms."])].map(question =>
                 <button key={question} onClick={() => send(question)}>{question} <ArrowUpRight size={15}/></button>)}
               <a className="assistant-studio" href="#studio" onClick={() => setOpen(false)}><Sparkles size={14}/> Try AI Code Studio</a>
             </div>}
-            {!messages.length && gated && <div className="bot-welcome"><h3>Welcome back.</h3></div>}
             {messages.map((message, index) => (
               <div className={`assistant-message ${message.role}`} key={index}>
                 {message.role === "user" ? message.content : <Reply content={message.content} question={messages[index-1].content} />}
@@ -184,7 +143,14 @@ export default function PortfolioAssistant() {
             {busy && <div className="assistant-message assistant bot-thinking" role="status">Thinking…</div>}
             {error && <p role="alert">{error}</p>}
           </div>
-          {gated ? <DemoAccess onEnter={name => saveAccess(used, name)} /> : (
+          {answered ? (
+            <div className="assistant-message assistant" role="status">
+              To learn more about Rijan, visit
+              <a className="nepal-ai-link" href="https://nepal-ai.onrender.com/" target="_blank" rel="noopener noreferrer">
+                Nepal AI <ArrowUpRight size={16} />
+              </a>
+            </div>
+          ) : (
             <div className="bot-bottom">
               <form className="assistant-input" onSubmit={event => { event.preventDefault(); send(input); }}>
                 <input ref={composer} value={input} maxLength={1500} readOnly={busy} aria-label="Message Rijan AI"
@@ -193,7 +159,7 @@ export default function PortfolioAssistant() {
                   : <button type="submit" key="send" disabled={!input.trim()} aria-label="Send message"><ArrowUp size={20}/></button>}
               </form>
               <p className="assistant-footnote">
-                {visitor ? "Demo session" : `${allowance - used} guest question${used ? "" : "s"} left`} · {provider === "openai" ? "Sent to OpenAI" : "AI can make mistakes"}
+                Ask one question here. Continue on Nepal AI.
               </p>
             </div>
           )}

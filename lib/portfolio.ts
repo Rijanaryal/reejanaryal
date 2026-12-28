@@ -59,6 +59,13 @@ export const projects: Project[] = [
     source: "https://github.com/Rijanaryal?tab=repositories",
     tone: "project-peach", mark: "E"
   },
+  {
+    number: "08", name: "Resume Analyzer", type: "Career tool",
+    description: "A web app for reviewing a résumé and finding ways to improve it.",
+    stack: "Web app · Vercel",
+    live: "https://resume-analyzer-kocy.vercel.app/",
+    tone: "project-sky", mark: "R"
+  },
 ];
 
 export const skills = ["TypeScript", "Express.js", "PostgreSQL", "Redis", "WebSockets", "Docker", "GitHub Actions", "OpenAI API", "JavaScript", "C", "PHP", "Python", "React", "Next.js", "Node.js", "Tailwind CSS", "Three.js", "MySQL", "Git", "Figma"];
