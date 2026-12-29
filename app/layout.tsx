@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { DM_Sans, Italiana } from "next/font/google";
-import "./globals.css";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -39,3 +38,4 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     </html>
   );
 }
+
